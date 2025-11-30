@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Invoice - Manajemen Stok & Transaksi{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>Invoice #{{ transaksi.id }}</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{{ url_for('invoice_pdf', index=index) }}" class="btn btn-danger btn-sm">
+                <i class="bi bi-file-pdf"></i> Download PDF
+            </a>
+            <a href="{{ url_for('transaksi_list') }}" class="btn btn-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i> Kembali
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Detail Transaksi</h5>
+            <table class="table">
+                <tr>
+                    <td><strong>Konsumen:</strong></td>
+                    <td>{{ transaksi.konsumen }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Tanggal:</strong></td>
+                    <td>{{ transaksi.timestamp|datetime_long }}</td>
+                </tr>
+                <tr>
+                    <td><strong>SKU Barang:</strong></td>
+                    <td>{{ transaksi.sku }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Nama Barang:</strong></td>
+                    <td>{{ barang.nama if barang else 'N/A' }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Jumlah Beli:</strong></td>
+                    <td>{{ transaksi.jumlah_beli }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Harga Satuan:</strong></td>
+                    <td>Rp {{ (transaksi.subtotal / transaksi.jumlah_beli)|int }}</td>
+                </tr>
+                <tr style="background-color: #f0f0f0;">
+                    <td><strong>Subtotal:</strong></td>
+                    <td><strong>Rp {{ transaksi.subtotal|int }}</strong></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

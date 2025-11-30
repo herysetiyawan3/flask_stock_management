@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Barang - {{ barang.nama }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="card-title mb-0">
+                        <i class="bi bi-pencil"></i> Edit Barang
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="sku" class="form-label">No. SKU</label>
+                            <input type="text" class="form-control" id="sku" value="{{ barang.sku }}" disabled>
+                            <small class="form-text text-muted">SKU tidak dapat diubah</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="nama" class="form-label">Nama Barang <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="nama" name="nama" 
+                                   value="{{ barang.nama }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="harga" class="form-label">Harga Satuan <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">Rp</span>
+                                <input type="number" class="form-control" id="harga" name="harga" 
+                                       value="{{ barang.harga }}" step="0.01" min="0.01" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="stok" class="form-label">Jumlah Stok <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="stok" name="stok" 
+                                   value="{{ barang.stok }}" min="0" required>
+                        </div>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('barang_detail', sku=barang.sku) }}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Batal
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Update
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

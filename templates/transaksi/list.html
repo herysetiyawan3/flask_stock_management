@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Daftar Transaksi - Manajemen Stok & Transaksi{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="display-5 fw-bold">
+                <i class="bi bi-receipt text-success"></i> Daftar Transaksi
+            </h1>
+            <p class="text-muted">Riwayat semua transaksi konsumen</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{{ url_for('transaksi_tambah') }}" class="btn btn-success btn-lg">
+                <i class="bi bi-cart-plus"></i> Transaksi Baru
+            </a>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <a href="{{ url_for('transaksi_filter') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-funnel"></i> Filter Transaksi
+            </a>
+        </div>
+        <div class="col-md-6 text-end">
+            <div class="btn-group">
+                <a href="{{ url_for('transaksi_list', sort='timestamp', order='desc') }}" 
+                   class="btn btn-sm btn-outline-secondary">Terbaru</a>
+                <a href="{{ url_for('transaksi_list', sort='subtotal', order='desc') }}" 
+                   class="btn btn-sm btn-outline-secondary">Subtotal Tertinggi</a>
+                <a href="{{ url_for('transaksi_list', sort='konsumen', order='asc') }}" 
+                   class="btn btn-sm btn-outline-secondary">Nama A-Z</a>
+            </div>
+        </div>
+    </div>
+
+    {% if transaksi_list %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>No.</th>
+                            <th>Tanggal</th>
+                            <th>Konsumen</th>
+                            <th>SKU</th>
+                            <th>Jumlah</th>
+                            <th>Subtotal</th>
+                            <th class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaksi in transaksi_list %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>
+                                <small>{{ transaksi.timestamp|datetime }}</small>
+                            </td>
+                            <td>{{ transaksi.konsumen }}</td>
+                            <td><strong>{{ transaksi.sku }}</strong></td>
+                            <td>{{ transaksi.jumlah_beli }}</td>
+                            <td><strong class="text-success">Rp {{ "{:,.0f}".format(transaksi.subtotal) }}</strong></td>
+                            <td class="text-end">
+                                <a href="{{ url_for('invoice', index=loop.index0) }}" 
+                                   class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-receipt"></i> Invoice
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <th colspan="5" class="text-end">Total:</th>
+                            <th class="text-success">
+                                Rp {{ "{:,.0f}".format(transaksi_list|sum(attribute='subtotal')) }}
+                            </th>
+                            <th></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+            <p class="text-muted mt-3">Belum ada transaksi. <a href="{{ url_for('transaksi_tambah') }}">Buat transaksi pertama</a></p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+

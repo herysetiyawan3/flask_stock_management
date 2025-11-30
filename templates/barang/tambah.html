@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Tambah Barang - Manajemen Stok & Transaksi{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="card-title mb-0">
+                        <i class="bi bi-plus-circle"></i> Tambah Barang Baru
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="sku" class="form-label">No. SKU <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="sku" name="sku" 
+                                   placeholder="4 digit angka" maxlength="4" required>
+                            <small class="form-text text-muted">SKU harus terdiri dari 4 digit angka</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="nama" class="form-label">Nama Barang <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="nama" name="nama" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="harga" class="form-label">Harga Satuan <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">Rp</span>
+                                <input type="number" class="form-control" id="harga" name="harga" 
+                                       step="0.01" min="0.01" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="stok" class="form-label">Jumlah Stok <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="stok" name="stok" 
+                                   min="0" required>
+                        </div>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('barang_list') }}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Batal
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Simpan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

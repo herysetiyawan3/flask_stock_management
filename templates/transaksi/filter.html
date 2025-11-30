@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Filter Transaksi - Manajemen Stok & Transaksi{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-5 fw-bold">
+                <i class="bi bi-funnel text-info"></i> Filter Transaksi
+            </h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Filter</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Tipe Filter</label>
+                            <div>
+                                <input type="radio" class="btn-check" name="filter_type" id="filter_konsumen" 
+                                       value="konsumen" {% if filter_type == 'konsumen' %}checked{% endif %}>
+                                <label class="btn btn-outline-primary" for="filter_konsumen">
+                                    <i class="bi bi-person"></i> Nama Konsumen
+                                </label>
+                                <input type="radio" class="btn-check" name="filter_type" id="filter_subtotal" 
+                                       value="subtotal" {% if filter_type == 'subtotal' %}checked{% endif %}>
+                                <label class="btn btn-outline-primary" for="filter_subtotal">
+                                    <i class="bi bi-currency-dollar"></i> Range Subtotal
+                                </label>
+                            </div>
+                        </div>
+                        <div class="mb-3" id="konsumenField">
+                            <label for="query" class="form-label">Nama Konsumen</label>
+                            <input type="text" class="form-control" id="query" name="query" 
+                                   value="{{ query }}" placeholder="Masukkan nama konsumen">
+                        </div>
+                        <div class="mb-3" id="subtotalField" style="display:none;">
+                            <label for="min_subtotal" class="form-label">Subtotal Minimum</label>
+                            <input type="number" class="form-control" id="min_subtotal" name="min_subtotal" 
+                                   value="{{ min_subtotal }}" placeholder="0" min="0">
+                            <label for="max_subtotal" class="form-label mt-2">Subtotal Maksimum</label>
+                            <input type="number" class="form-control" id="max_subtotal" name="max_subtotal" 
+                                   value="{{ max_subtotal }}" placeholder="Tidak terbatas" min="0">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> Filter
+                        </button>
+                        <a href="{{ url_for('transaksi_list') }}" class="btn btn-outline-secondary w-100 mt-2">
+                            <i class="bi bi-arrow-left"></i> Kembali
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            {% if results is defined %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Hasil Filter ({{ results|length }} transaksi)</h5>
+                </div>
+                <div class="card-body">
+                    {% if results %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>No.</th>
+                                        <th>Tanggal</th>
+                                        <th>Konsumen</th>
+                                        <th>SKU</th>
+                                        <th>Jumlah</th>
+                                        <th>Subtotal</th>
+                                        <th class="text-end">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for transaksi in results %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>
+                                            <small>{{ transaksi.timestamp|datetime }}</small>
+                                        </td>
+                                        <td>{{ transaksi.konsumen }}</td>
+                                        <td><strong>{{ transaksi.sku }}</strong></td>
+                                        <td>{{ transaksi.jumlah_beli }}</td>
+                                        <td><strong class="text-success">Rp {{ "{:,.0f}".format(transaksi.subtotal) }}</strong></td>
+                                        <td class="text-end">
+                                            <a href="{{ url_for('invoice', index=loop.index0) }}">Invoice</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-4">
+                            <i class="bi bi-search"></i> Tidak ada hasil ditemukan
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const konsumenField = document.getElementById('konsumenField');
+    const subtotalField = document.getElementById('subtotalField');
+    const filterKonsumen = document.getElementById('filter_konsumen');
+    const filterSubtotal = document.getElementById('filter_subtotal');
+    
+    function toggleFields() {
+        if (filterKonsumen.checked) {
+            konsumenField.style.display = 'block';
+            subtotalField.style.display = 'none';
+        } else {
+            konsumenField.style.display = 'none';
+            subtotalField.style.display = 'block';
+        }
+    }
+    
+    filterKonsumen.addEventListener('change', toggleFields);
+    filterSubtotal.addEventListener('change', toggleFields);
+    toggleFields();
+});
+</script>
+{% endblock %}
+

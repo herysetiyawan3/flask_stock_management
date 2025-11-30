@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Laporan & Statistik - Manajemen Stok & Transaksi{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-5 fw-bold">
+                <i class="bi bi-graph-up text-info"></i> Laporan & Statistik
+            </h1>
+            <p class="text-muted">Analisis data penjualan dan performa</p>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-primary text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-white-50">Total Pendapatan</h6>
+                    <h3 class="card-title">Rp {{ "{:,.0f}".format(stats.total_pendapatan) }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-success text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-white-50">Total Transaksi</h6>
+                    <h3 class="card-title">{{ stats.total_transaksi }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-info text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-white-50">Total Barang</h6>
+                    <h3 class="card-title">{{ stats.total_barang }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-warning text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-white-50">Stok Menipis</h6>
+                    <h3 class="card-title">{{ stats.stok_menipis|length }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barang Terlaris -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-trophy text-warning"></i> Barang Terlaris
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if stats.barang_terlaris %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Rank</th>
+                                        <th>SKU</th>
+                                        <th>Nama</th>
+                                        <th>Total Terjual</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in stats.barang_terlaris %}
+                                    <tr>
+                                        <td>
+                                            {% if loop.index == 1 %}
+                                                <span class="badge bg-warning">🥇</span>
+                                            {% elif loop.index == 2 %}
+                                                <span class="badge bg-secondary">🥈</span>
+                                            {% elif loop.index == 3 %}
+                                                <span class="badge bg-warning">🥉</span>
+                                            {% else %}
+                                                <span class="badge bg-primary">{{ loop.index }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td><strong>{{ item.sku }}</strong></td>
+                                        <td>{{ item.nama }}</td>
+                                        <td><strong>{{ item.total_jual }}</strong></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Belum ada data penjualan</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-people text-info"></i> Konsumen Terbanyak
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if stats.konsumen_terbanyak %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Rank</th>
+                                        <th>Nama</th>
+                                        <th>Transaksi</th>
+                                        <th>Total Belanja</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for konsumen in stats.konsumen_terbanyak %}
+                                    <tr>
+                                        <td>
+                                            {% if loop.index == 1 %}
+                                                <span class="badge bg-warning">🥇</span>
+                                            {% elif loop.index == 2 %}
+                                                <span class="badge bg-secondary">🥈</span>
+                                            {% elif loop.index == 3 %}
+                                                <span class="badge bg-warning">🥉</span>
+                                            {% else %}
+                                                <span class="badge bg-info">{{ loop.index }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td><strong>{{ konsumen.nama }}</strong></td>
+                                        <td>{{ konsumen.jumlah_transaksi }}</td>
+                                        <td><strong>Rp {{ "{:,.0f}".format(konsumen.total_belanja) }}</strong></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Belum ada data konsumen</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stok Menipis -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-exclamation-triangle text-danger"></i> Barang dengan Stok Menipis
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if stats.stok_menipis %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>SKU</th>
+                                        <th>Nama Barang</th>
+                                        <th>Harga</th>
+                                        <th>Stok</th>
+                                        <th class="text-end">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for barang in stats.stok_menipis %}
+                                    <tr>
+                                        <td><strong>{{ barang.sku }}</strong></td>
+                                        <td>{{ barang.nama }}</td>
+                                        <td>Rp {{ "{:,.0f}".format(barang.harga) }}</td>
+                                        <td><span class="badge bg-danger">{{ barang.stok }}</span></td>
+                                        <td class="text-end">
+                                            <a href="{{ url_for('barang_detail', sku=barang.sku) }}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-eye"></i> Detail
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Tidak ada stok menipis</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

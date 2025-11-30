@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Cari Barang - Manajemen Stok & Transaksi{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-5 fw-bold">
+                <i class="bi bi-search text-primary"></i> Cari Barang
+            </h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Tipe Pencarian</label>
+                            <div>
+                                <input type="radio" class="btn-check" name="search_type" id="search_sku" 
+                                       value="sku" {% if search_type == 'sku' %}checked{% endif %}>
+                                <label class="btn btn-outline-primary" for="search_sku">
+                                    <i class="bi bi-upc"></i> Berdasarkan SKU
+                                </label>
+                                <input type="radio" class="btn-check" name="search_type" id="search_nama" 
+                                       value="nama" {% if search_type == 'nama' %}checked{% endif %}>
+                                <label class="btn btn-outline-primary" for="search_nama">
+                                    <i class="bi bi-tag"></i> Berdasarkan Nama
+                                </label>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="query" class="form-label">Kata Kunci</label>
+                            <input type="text" class="form-control" id="query" name="query" 
+                                   value="{{ query }}" placeholder="Masukkan SKU atau nama barang" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search"></i> Cari
+                        </button>
+                        <a href="{{ url_for('barang_list') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Kembali
+                        </a>
+                    </form>
+                </div>
+            </div>
+
+            {% if results is defined %}
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Hasil Pencarian</h5>
+                </div>
+                <div class="card-body">
+                    {% if results %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>SKU</th>
+                                        <th>Nama Barang</th>
+                                        <th>Harga Satuan</th>
+                                        <th>Stok</th>
+                                        <th class="text-end">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for barang in results %}
+                                    <tr>
+                                        <td><strong>{{ barang.sku }}</strong></td>
+                                        <td>{{ barang.nama }}</td>
+                                        <td>Rp {{ "{:,.0f}".format(barang.harga) }}</td>
+                                        <td>
+                                            {% if barang.stok < 10 %}
+                                                <span class="badge bg-danger">{{ barang.stok }}</span>
+                                            {% elif barang.stok < 50 %}
+                                                <span class="badge bg-warning">{{ barang.stok }}</span>
+                                            {% else %}
+                                                <span class="badge bg-success">{{ barang.stok }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end">
+                                            <a href="{{ url_for('barang_detail', sku=barang.sku) }}" 
+                                               class="btn btn-sm btn-outline-info">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-4">
+                            <i class="bi bi-search"></i> Tidak ada hasil ditemukan
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

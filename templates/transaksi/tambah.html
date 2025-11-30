@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}Transaksi Baru - Manajemen Stok & Transaksi{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h4 class="card-title mb-0">
+                        <i class="bi bi-cart-plus"></i> Transaksi Baru
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" id="transaksiForm">
+                        <input type="hidden" name="_token" value="{{ token }}">
+
+                        <div class="mb-4">
+                            <label for="konsumen" class="form-label">Nama Konsumen <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-lg" id="konsumen" name="konsumen" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5>Item Transaksi</h5>
+                                <button type="button" class="btn btn-sm btn-primary" id="addItemBtn">
+                                    <i class="bi bi-plus-circle"></i> Tambah Item
+                                </button>
+                            </div>
+                            <div id="itemsContainer">
+                                <div class="item-row mb-3 p-3 border rounded">
+                                    <div class="row g-3">
+                                        <div class="col-md-5">
+                                            <label class="form-label">Barang</label>
+                                            <input type="text" class="form-control mb-2 search-barang" placeholder="Cari barang...">
+                                            <select class="form-select item-select" required>
+                                                <option value="">Pilih Barang...</option>
+                                                {% for barang in all_barang %}
+                                                <option value="{{ barang.sku }}|1" 
+                                                        data-harga="{{ barang.harga }}" 
+                                                        data-stok="{{ barang.stok }}"
+                                                        data-nama="{{ barang.nama }}">
+                                                    {{ barang.sku }} - {{ barang.nama }} (Stok: {{ barang.stok }})
+                                                </option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Jumlah</label>
+                                            <input type="number" class="form-control item-jumlah" 
+                                                   min="1" value="1" required>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Subtotal</label>
+                                            <input type="text" class="form-control item-subtotal" 
+                                                   value="Rp 0" readonly>
+                                        </div>
+                                        <div class="col-md-1">
+                                            <label class="form-label">&nbsp;</label>
+                                            <button type="button" class="btn btn-danger w-100 remove-item-btn" style="display:none;">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-8 text-end">
+                                        <h4 class="mb-0">Total:</h4>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <h3 class="text-success mb-0" id="totalHarga">Rp 0</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('transaksi_list') }}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Batal
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle"></i> Proses Transaksi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('itemsContainer');
+    const addBtn = document.getElementById('addItemBtn');
+    const form = document.getElementById('transaksiForm');
+    
+    function updateSubtotal(row) {
+        const select = row.querySelector('.item-select');
+        const jumlahInput = row.querySelector('.item-jumlah');
+        const subtotalInput = row.querySelector('.item-subtotal');
+        
+        if (select.value) {
+            const [sku, _] = select.value.split('|');
+            const harga = parseFloat(select.options[select.selectedIndex].dataset.harga);
+            const jumlah = parseInt(jumlahInput.value) || 0;
+            const subtotal = harga * jumlah;
+            subtotalInput.value = 'Rp ' + subtotal.toLocaleString('id-ID');
+        } else {
+            subtotalInput.value = 'Rp 0';
+        }
+        updateTotal();
+    }
+    
+    function updateTotal() {
+        let total = 0;
+        document.querySelectorAll('.item-subtotal').forEach(input => {
+            const value = input.value.replace('Rp ', '').replace(/\./g, '');
+            total += parseFloat(value) || 0;
+        });
+        document.getElementById('totalHarga').textContent = 'Rp ' + total.toLocaleString('id-ID');
+    }
+    
+    function createItemRow() {
+        const row = document.createElement('div');
+        row.className = 'item-row mb-3 p-3 border rounded';
+        row.innerHTML = `
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <label class="form-label">Barang</label>
+                    <input type="text" class="form-control mb-2 search-barang" placeholder="Cari barang...">
+                    <select class="form-select item-select" required>
+                        <option value="">Pilih Barang...</option>
+                        {% for barang in all_barang %}
+                        <option value="{{ barang.sku }}|1" 
+                                data-harga="{{ barang.harga }}" 
+                                data-stok="{{ barang.stok }}"
+                                data-nama="{{ barang.nama }}">
+                            {{ barang.sku }} - {{ barang.nama }} (Stok: {{ barang.stok }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Jumlah</label>
+                    <input type="number" class="form-control item-jumlah" min="1" value="1" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Subtotal</label>
+                    <input type="text" class="form-control item-subtotal" value="Rp 0" readonly>
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="button" class="btn btn-danger w-100 remove-item-btn">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        const select = row.querySelector('.item-select');
+        const jumlahInput = row.querySelector('.item-jumlah');
+        const removeBtn = row.querySelector('.remove-item-btn');
+        
+        select.addEventListener('change', function() {
+            const stok = parseInt(this.options[this.selectedIndex].dataset.stok);
+            jumlahInput.max = stok;
+            updateSubtotal(row);
+        });
+        
+        jumlahInput.addEventListener('input', () => updateSubtotal(row));
+        removeBtn.addEventListener('click', () => {
+            row.remove();
+            updateTotal();
+        });
+        
+        return row;
+    }
+    
+    addBtn.addEventListener('click', () => {
+        const row = createItemRow();
+        container.appendChild(row);
+        document.querySelectorAll('.remove-item-btn').forEach(btn => btn.style.display = 'block');
+    });
+    
+    container.addEventListener('change', function(e) {
+        if (e.target.classList.contains('item-select') || e.target.classList.contains('item-jumlah')) {
+            const row = e.target.closest('.item-row');
+            updateSubtotal(row);
+        }
+    });
+    
+    container.addEventListener('input', function(e) {
+        if (e.target.classList.contains('item-jumlah')) {
+            const row = e.target.closest('.item-row');
+            updateSubtotal(row);
+        }
+    });
+    
+    form.addEventListener('submit', function(e) {
+        const items = [];
+        document.querySelectorAll('.item-row').forEach(row => {
+            const select = row.querySelector('.item-select');
+            const jumlah = row.querySelector('.item-jumlah').value;
+            if (select.value) {
+                const [sku, _] = select.value.split('|');
+                items.push(`${sku}|${jumlah}`);
+            }
+        });
+        
+        // Update hidden inputs
+        document.querySelectorAll('input[name="items[]"]').forEach(input => input.remove());
+        items.forEach(item => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'items[]';
+            input.value = item;
+            form.appendChild(input);
+        });
+    });
+    
+    // Show remove button if more than one item
+    if (container.children.length > 1) {
+        document.querySelectorAll('.remove-item-btn').forEach(btn => btn.style.display = 'block');
+    }
+});
+</script>
+{% endblock %}
+
+

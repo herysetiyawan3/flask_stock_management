@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Daftar Barang - Manajemen Stok & Transaksi{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="display-5 fw-bold">
+                <i class="bi bi-box-seam text-primary"></i> Daftar Barang
+            </h1>
+            <p class="text-muted">Kelola stok barang Anda</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{{ url_for('barang_tambah') }}" class="btn btn-primary btn-lg">
+                <i class="bi bi-plus-circle"></i> Tambah Barang
+            </a>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <a href="{{ url_for('barang_cari') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-search"></i> Cari Barang
+            </a>
+        </div>
+    </div>
+
+    {% if barang_list %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>SKU</th>
+                            <th>Nama Barang</th>
+                            <th>Harga Satuan</th>
+                            <th>Stok</th>
+                            <th>Total Nilai</th>
+                            <th class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for barang in barang_list %}
+                        <tr>
+                            <td><strong>{{ barang.sku }}</strong></td>
+                            <td>{{ barang.nama }}</td>
+                            <td>Rp {{ "{:,.0f}".format(barang.harga) }}</td>
+                            <td>
+                                {% if barang.stok < 10 %}
+                                    <span class="badge bg-danger">{{ barang.stok }}</span>
+                                {% elif barang.stok < 50 %}
+                                    <span class="badge bg-warning">{{ barang.stok }}</span>
+                                {% else %}
+                                    <span class="badge bg-success">{{ barang.stok }}</span>
+                                {% endif %}
+                            </td>
+                            <td>Rp {{ "{:,.0f}".format(barang.harga * barang.stok) }}</td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('barang_detail', sku=barang.sku) }}" class="btn btn-outline-info">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('barang_edit', sku=barang.sku) }}" class="btn btn-outline-primary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+            <p class="text-muted mt-3">Belum ada data barang. <a href="{{ url_for('barang_tambah') }}">Tambah barang pertama</a></p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+
